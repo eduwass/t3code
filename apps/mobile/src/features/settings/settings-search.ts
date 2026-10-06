@@ -149,6 +149,12 @@ const SETTINGS_SEARCH_TERMS = {
     msg({ context: "settings search keyword" })`gateway`,
     msg({ context: "settings search keyword" })`connector`,
   ],
+  SettingsVoiceInput: [
+    msg({ context: "settings search keyword" })`language`,
+    msg({ context: "settings search keyword" })`transcription`,
+    msg({ context: "settings search keyword" })`dictation`,
+    msg({ context: "settings search keyword" })`speech`,
+  ],
   SettingsScheduledTasks: [
     msg({ context: "settings search keyword" })`automations`,
     msg({ context: "settings search keyword" })`schedule`,
