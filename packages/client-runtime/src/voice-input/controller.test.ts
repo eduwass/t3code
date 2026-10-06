@@ -215,6 +215,31 @@ describe("resolveTranscriptCommit", () => {
     },
   );
 
+  it("adds word spacing for other space-delimited languages", () => {
+    const atEnd = draft({
+      text: "Revisá la caché.",
+      selection: { start: "Revisá la caché.".length, end: "Revisá la caché.".length },
+    });
+    expect(resolveTranscriptCommit(atEnd, atEnd, "Ésta también.", "es-ES")).toMatchObject({
+      kind: "commit",
+      text: "Revisá la caché. Ésta también.",
+    });
+  });
+
+  it("treats accented letters as word boundaries", () => {
+    const afterAccent = draft({ text: "café", selection: { start: 4, end: 4 } });
+    expect(resolveTranscriptCommit(afterAccent, afterAccent, "también", "es-ES")).toMatchObject({
+      kind: "commit",
+      text: "café también",
+    });
+
+    const beforeAccent = draft({ text: "él", selection: { start: 0, end: 0 } });
+    expect(resolveTranscriptCommit(beforeAccent, beforeAccent, "Dijo", "es-ES")).toMatchObject({
+      kind: "commit",
+      text: "Dijo él",
+    });
+  });
+
   it.each([
     [
       "at the start of the selection",
