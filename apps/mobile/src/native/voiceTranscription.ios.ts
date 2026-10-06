@@ -32,12 +32,14 @@ function wrapError(
   return new VoiceTranscriptionError({ code, ...translatableMessage(message), cause });
 }
 
-export async function getLocalVoiceTranscriber(): Promise<VoiceTranscriber | null> {
+export async function getLocalVoiceTranscriber(
+  language?: string,
+): Promise<VoiceTranscriber | null> {
   // Availability is a device and OS check; which languages have a model only `prepare` knows.
   if (!native?.isAppleSpeechAvailable?.()) return null;
-  const locales = [
-    ...new Set([...getNativeLocales(), Intl.DateTimeFormat().resolvedOptions().locale]),
-  ];
+  const locales = language
+    ? [language]
+    : [...new Set([...getNativeLocales(), Intl.DateTimeFormat().resolvedOptions().locale])];
   return { prepare: (options) => prepareVoiceTranscription(native, locales, options) };
 }
 
