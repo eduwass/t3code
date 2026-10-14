@@ -39,6 +39,7 @@ import {
 import { appAtomRegistry } from "../../state/atom-registry";
 import { useLiveThreadLinkLabels } from "../../state/entities";
 import { serverEnvironment } from "../../state/server";
+import { useGlobalVoiceInput } from "../voice-input/VoiceInputProvider";
 import {
   isPendingUserInputOptionSelected,
   type PendingUserInputDraftAnswer,
@@ -146,6 +147,10 @@ export function PendingUserInputCard(props: PendingUserInputCardProps) {
       ...question.options.flatMap((option) => [option.label, option.description ?? ""]),
     ]),
   );
+  // A dictated answer lands only after transcription finishes; submitting
+  // before then would send the answer without it.
+  const voice = useGlobalVoiceInput();
+  const dictating = voice.isBusy && voice.ownerKey?.startsWith("question:") === true;
 
   const { cardCoverage, cardProgress, maxHeight } = props;
   const barHeightRef = useRef(0);
@@ -383,10 +388,18 @@ export function PendingUserInputCard(props: PendingUserInputCardProps) {
         />
         <View className="min-w-0 flex-1">
           <Button
-            label={count === 1 ? gt`Submit answer` : gt`Submit answers`}
+            label={
+              dictating
+                ? gt`Waiting for dictation…`
+                : count === 1
+                  ? gt`Submit answer`
+                  : gt`Submit answers`
+            }
             fullWidth
             tone={props.answers ? "primary" : "secondary"}
-            disabled={!props.canOperateThread || responseDisabled || props.answers === null}
+            disabled={
+              !props.canOperateThread || responseDisabled || dictating || props.answers === null
+            }
             onPress={() => void props.onSubmit()}
           />
         </View>
