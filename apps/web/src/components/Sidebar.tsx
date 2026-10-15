@@ -134,6 +134,7 @@ import {
   type SidebarProjectSnapshot,
 } from "../sidebarProjectGrouping";
 import { resolveProjectExpanded, useUiStateStore } from "../uiStateStore";
+import { useWindowViewProjectKeys } from "../windowView/useWindowViewProjectKeys";
 import {
   getThreadKeysToDeselectAfterDelete,
   useThreadSelectionStore,
@@ -1305,7 +1306,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const {
     projectScopeKeys,
     projectGroups: scopedProjectGroups,
-    scopedProjectKeys,
+    scopedProjectKeys: sidebarScopedProjectKeys,
   } = widenedProjectScopeKeys === null
     ? chosenProjectScope
     : resolveProjectScope(widenedProjectScopeKeys);
@@ -1361,6 +1362,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const showProjectEnvironments = projectGroupsSpanEnvironments(projectGroups);
   const rowLayout = resolveSidebarRowLayout(storedRowLayout);
   const scopedProjectRefs = scopedProjectGroups.flatMap((project) => project.memberProjectRefs);
+  // This window's view, when it has one, replaces the sidebar's own project scope.
+  const scopedProjectKeys = useWindowViewProjectKeys(
+    projectGroups,
+    sidebarScopedProjectKeys,
+    threads,
+  );
   const searchEnvironmentLabels =
     environmentLabelById.size > 1
       ? Object.fromEntries(

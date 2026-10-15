@@ -65,14 +65,17 @@ protocol() {
 }
 
 cmd_check() {
-  pnpm install --frozen-lockfile --filter '@t3tools/mobile...' \
-    --filter '@t3tools/client-runtime...' --filter '@t3tools/desktop...' \
-    --filter '@t3tools/web...' --filter '@t3tools/scripts...' --filter ./oxlint-plugin-t3code --filter . >/dev/null
+  pnpm install --frozen-lockfile >/dev/null
   PATH=$PWD/node_modules/.bin:$PATH
-  vp run --filter @t3tools/mobile --filter @t3tools/client-runtime --filter @t3tools/desktop \
-    --filter @t3tools/web typecheck
-  vp test run "${TOUCHED[@]}"
-  vp lint "${TOUCHED[@]}"
+  # Format, lint and types for the whole workspace: upstream has no per-package typecheck.
+  effect-tsgo vp check
+  # Each package's own config sets up its DOM and browser test projects; the root one runs only node.
+  local pkg path paths
+  for pkg in apps/mobile apps/desktop apps/web packages/client-runtime; do
+    paths=()
+    for path in "${TOUCHED[@]}"; do [[ $path == "$pkg"/* ]] && paths+=("${path#"$pkg"/}"); done
+    [ ${#paths[@]} -eq 0 ] || (cd "$pkg" && vp test run "${paths[@]}")
+  done
 }
 
 cmd_status() {
