@@ -3,6 +3,7 @@ import { EnvironmentId, PullRequestMergeMethod } from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
 import { create } from "zustand";
 import { normalizeProjectPathForComparison } from "@t3tools/client-runtime/state/projects";
+import { rememberWindowProjectScope, withWindowProjectScope } from "./windowProjectScope";
 
 export const PERSISTED_STATE_KEY = "t3code:ui-state:v1";
 const isEnvironmentId = Schema.is(EnvironmentId);
@@ -382,6 +383,7 @@ let pendingPreferences: Partial<UiState> = {};
 
 const debouncedPersistState = new Debouncer(
   (state: UiState) => {
+    rememberWindowProjectScope(state.sidebarProjectScopeKeys);
     const latest = readPersistedState();
     if (!latest) return;
     const threadLastVisitedAtById = { ...latest.threadLastVisitedAtById };
@@ -409,7 +411,7 @@ const debouncedPersistState = new Debouncer(
 );
 
 export const useUiStateStore = create<UiStateStore>((set) => ({
-  ...(readPersistedState() ?? initialState),
+  ...withWindowProjectScope(readPersistedState() ?? initialState),
   markThreadVisited: (threadId, visitedAt) =>
     set((state) => {
       const next = markThreadVisited(state, threadId, visitedAt);
