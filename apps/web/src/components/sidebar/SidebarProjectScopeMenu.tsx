@@ -21,6 +21,13 @@ import { shortcutLabelForCommand } from "~/keybindings";
 import type { SidebarProjectSnapshot } from "~/sidebarProjectGrouping";
 import { textDirection } from "~/textDirection";
 import { SidebarEnvironmentFilter } from "./SidebarEnvironmentFilter";
+import {
+  WindowViewMenuFooter,
+  WindowViewMenuHeader,
+  WindowViewProjectCheckbox,
+  WindowViewThreadCount,
+  useWindowViewMenuRequests,
+} from "~/windowView/WindowViewMenu";
 import { ProjectRowActions } from "../ProjectComboboxRow";
 import { ProjectEnvironmentBadge } from "../ProjectEnvironmentBadge";
 import { ProjectFavicon } from "../ProjectFavicon";
@@ -133,6 +140,10 @@ export function SidebarProjectScopeMenu({
   });
   const [popupMounted, setPopupMounted] = useState(false);
   const hasPopupContent = menuState.open || popupMounted;
+  useWindowViewMenuRequests((open) => {
+    if (open) setPopupMounted(true);
+    dispatchMenu({ type: "open-changed", open });
+  });
   const baseFilter = ComboboxPrimitive.useFilter();
   const { canPinProjectGroup, toggleProjectGroupPin } = useProjectPin();
   const combobox = useVirtualizedCombobox();
@@ -369,6 +380,7 @@ export function SidebarProjectScopeMenu({
             });
           }}
         />
+        <WindowViewMenuHeader />
         <ComboboxEmpty>
           <T>No matching projects.</T>
         </ComboboxEmpty>
@@ -420,6 +432,7 @@ export function SidebarProjectScopeMenu({
                   if (project) handleProjectSettings(event, project);
                 }}
               >
+                {project ? <WindowViewProjectCheckbox name={project.displayName} /> : null}
                 <ProjectScopeRowIcon isSelected={isSelected}>
                   {project ? (
                     <ProjectFavicon
@@ -446,33 +459,36 @@ export function SidebarProjectScopeMenu({
                   />
                 ) : null}
                 {project ? (
-                  <ProjectRowActions
-                    pin={
-                      canPinProjectGroup(project) ? (
-                        <ProjectPinButton
-                          name={project.displayName}
-                          pinned={project.pinned}
-                          shortcutLabel={pinShortcutLabel}
-                          onToggle={() => toggleProjectGroupPin(project)}
-                        />
-                      ) : null
-                    }
-                    settings={
-                      <Button
-                        size="icon-xs"
-                        variant="ghost-muted"
-                        tabIndex={-1}
-                        aria-hidden="true"
-                        title={gt`Project settings for ${{ project: project.displayName }}`}
-                        onPointerDown={(event) => event.stopPropagation()}
-                        onClick={(event) => {
-                          handleProjectSettings(event, project);
-                        }}
-                      >
-                        <SettingsIcon className="size-3.5" />
-                      </Button>
-                    }
-                  />
+                  <span className="ml-auto flex shrink-0 items-center">
+                    <WindowViewThreadCount projectKey={project.projectKey} />
+                    <ProjectRowActions
+                      pin={
+                        canPinProjectGroup(project) ? (
+                          <ProjectPinButton
+                            name={project.displayName}
+                            pinned={project.pinned}
+                            shortcutLabel={pinShortcutLabel}
+                            onToggle={() => toggleProjectGroupPin(project)}
+                          />
+                        ) : null
+                      }
+                      settings={
+                        <Button
+                          size="icon-xs"
+                          variant="ghost-muted"
+                          tabIndex={-1}
+                          aria-hidden="true"
+                          title={gt`Project settings for ${{ project: project.displayName }}`}
+                          onPointerDown={(event) => event.stopPropagation()}
+                          onClick={(event) => {
+                            handleProjectSettings(event, project);
+                          }}
+                        >
+                          <SettingsIcon className="size-3.5" />
+                        </Button>
+                      }
+                    />
+                  </span>
                 ) : (
                   // Keeps "All projects" as tall as the project rows.
                   <span className="ml-auto size-7 shrink-0 sm:size-6" />
@@ -492,6 +508,7 @@ export function SidebarProjectScopeMenu({
             onChange={onChangeEnvironmentFilter}
           />
         ) : null}
+        <WindowViewMenuFooter />
       </ComboboxPopup>
     </Combobox>
   );
