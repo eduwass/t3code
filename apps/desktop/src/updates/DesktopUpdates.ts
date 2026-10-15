@@ -51,6 +51,11 @@ import {
 import { desktopUpdateChannelOf } from "@t3tools/shared/cliRelease";
 import { compareSemverVersions } from "@t3tools/shared/semver";
 import {
+  restartIntoStagedForkBuild,
+  stagedForkBuildNotes,
+  stagedForkBuildVersion,
+} from "./ForkStagedBuild.ts";
+import {
   createInitialDesktopUpdateState,
   reduceDesktopUpdateStateOnCheckFailure,
   reduceDesktopUpdateStateOnCheckStart,
@@ -1214,6 +1219,18 @@ export const make = Effect.gen(function* () {
         state: yield* Ref.get(updateStateRef),
       };
     }
+    if (
+      !(yield* Ref.get(updaterConfiguredRef)) &&
+      stagedForkBuildVersion(environment.appVersion) !== null
+    ) {
+      yield* Effect.sync(restartIntoStagedForkBuild);
+      return {
+        accepted: true,
+        completed: false,
+        failed: false,
+        state: yield* Ref.get(updateStateRef),
+      };
+    }
     const retained = yield* Ref.get(updateStateRef);
     const retainedVersion = retained.downloadedVersion;
     const retainsExpectedDownload =
@@ -1582,6 +1599,35 @@ export const make = Effect.gen(function* () {
         });
         const unsubscribe = onLocaleChange(() => runEffect(refreshMessage));
         yield* Effect.addFinalizer(() => Effect.sync(unsubscribe));
+        // T3 Space: a build fork/mac.sh staged shows as a downloaded update.
+        yield* Effect.sync(() => {
+          const version = stagedForkBuildVersion(environment.appVersion);
+          return version === null ? null : { version, items: stagedForkBuildNotes() };
+        }).pipe(
+          Effect.flatMap((staged) =>
+            staged === null
+              ? Effect.void
+              : updateState((state) =>
+                  // Rebuilds on one nightly share a version, so the notes tell them apart too.
+                  state.downloadedVersion === staged.version &&
+                  state.releaseNotes[0]?.items.join("\n") === staged.items.join("\n")
+                    ? state
+                    : {
+                        ...state,
+                        status: "downloaded",
+                        availableVersion: staged.version,
+                        downloadedVersion: staged.version,
+                        releaseNotes:
+                          staged.items.length > 0
+                            ? [{ ...staged, totalItems: staged.items.length }]
+                            : [],
+                      },
+                ),
+          ),
+          Effect.andThen(Effect.sleep("1 minute")),
+          Effect.forever,
+          Effect.forkScoped,
+        );
         return;
       }
       yield* Ref.set(updaterConfiguredRef, true);
