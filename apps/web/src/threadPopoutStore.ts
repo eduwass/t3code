@@ -5,6 +5,7 @@ import { isMacPlatform } from "@t3tools/shared/keybindings";
 import { create } from "zustand";
 
 import { isElectron } from "./env";
+import { randomUUID } from "./lib/utils";
 import { readAppliedThemeCss, subscribeThemeCss } from "./themeCss";
 import { trackPenPresses } from "./lib/pressPointer";
 
@@ -52,6 +53,8 @@ export const threadPopoutsSupported = isElectron;
 // `window.open` reuses a window that has the same name, and a closing window keeps its name for a
 // moment. A fresh name for each pop-out always makes a new window.
 let openedPopouts = 0;
+// T3 Space has several app windows, and the desktop finds a pop-out by name across all of them.
+const windowId = randomUUID();
 
 function findThreadPopout(threadRef: ScopedThreadRef): ThreadPopout | undefined {
   const key = scopedThreadKey(threadRef);
@@ -284,7 +287,7 @@ export async function openThreadPopout(
   cancelPendingOpens.add(cancel);
   try {
     openedPopouts += 1;
-    const name = `t3-thread-popout:${openedPopouts}`;
+    const name = `t3-thread-popout:${windowId}:${openedPopouts}`;
     await window.desktopBridge?.allowThreadPopout(name);
     if (cancelled) return true;
     const child = window.open("about:blank", name, "popup");
