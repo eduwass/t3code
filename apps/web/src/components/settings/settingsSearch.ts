@@ -686,6 +686,13 @@ const SETTINGS_ROWS = [
     ],
   },
   {
+    id: "paper-integration",
+    title: "Paper integration (T3 Space)",
+    to: "/settings/labs",
+    scope: "environment",
+    searchTerms: ["beta paper design mockup artboard frame thumbnails canvas"],
+  },
+  {
     id: "worktree-fast-checkout",
     title: msg("Fast worktree checkout"),
     to: "/settings/labs",
@@ -2025,6 +2032,7 @@ const SETTINGS_SUBSECTIONS = {
       "worktree-fast-checkout",
       "keep-running-in-tray",
       "delete-old-tool-calls",
+      "paper-integration",
     ],
   },
   about: {
