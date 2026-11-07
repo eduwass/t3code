@@ -77,6 +77,11 @@ import type { ThreadHistoryGapSeam } from "@t3tools/client-runtime/state/threads
 import type { ToolCallVisibility } from "@t3tools/contracts/settings";
 import { resolveT3McpToolDefinition } from "@t3tools/shared/t3McpToolPresentation";
 import { compactDynamicToolOutput } from "@t3tools/shared/toolOutput";
+import {
+  paperShotsFromProjectedItems,
+  paperShotsKey,
+  type PaperShot,
+} from "@t3tools/client-runtime/work-log/paper-tools";
 import { htmlRenderReferencesEqual, type HtmlRenderReference } from "@t3tools/shared/htmlRender";
 import { mcpAppReferencesEqual, type McpAppReference } from "@t3tools/shared/mcpApp";
 import { formatDuration } from "@t3tools/shared/orchestrationTimingCopy";
@@ -625,6 +630,7 @@ type MessagesTimelineRowContent =
       /** The group's tool source, so a client can show an icon the provider didn't send. */
       toolSourceKey?: string;
       hasFailure: boolean;
+      paperShots?: ReadonlyArray<PaperShot>;
     }
   | {
       /** Images the agent opened in the tool group above, kept visible while the group is collapsed. */
@@ -2486,6 +2492,9 @@ export function deriveMessagesTimelineRows(
             hasFailure:
               latestToolEntry !== undefined &&
               workEntryDisplayIndicatesToolFailure(latestToolEntry),
+            paperShots: paperShotsFromProjectedItems(
+              visibleGroupedEntries.map((entry) => entry.projectedItem),
+            ),
           });
           if (expanded) {
             nextRows.push(
@@ -3229,7 +3238,8 @@ function isRowUnchanged(a: MessagesTimelineRow, b: MessagesTimelineRow): boolean
         a.summaryKind === bw.summaryKind &&
         a.toolSurface === bw.toolSurface &&
         Equal.equals(a.toolIcon, bw.toolIcon) &&
-        a.hasFailure === bw.hasFailure
+        a.hasFailure === bw.hasFailure &&
+        paperShotsKey(a.paperShots) === paperShotsKey(bw.paperShots)
       );
     }
 

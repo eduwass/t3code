@@ -652,6 +652,13 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("beta mcp server gateway sign in oauth token claude codex connector proxy")],
   },
   {
+    id: "paper-integration",
+    title: "Paper integration (T3 Space)",
+    to: "/settings/labs",
+    scope: "environment",
+    searchTerms: ["beta paper design mockup artboard frame thumbnails canvas"],
+  },
+  {
     id: "simlock-hosts",
     title: msg("Simlock device hosts (alpha)"),
     to: "/settings/labs",
