@@ -1,4 +1,6 @@
 import { formatProviderSkillDisplayName } from "@t3tools/shared/inlineSkills";
+import { PaperFrameMenuThumb } from "../paper/composerPaperFrames";
+import type { PaperFrameMenuItem } from "../paper/paperFrameReferences";
 import type { ComposerPathSearchTarget } from "@t3tools/client-runtime/state/threads";
 import {
   resolveProviderSkillSourceKind,
@@ -104,7 +106,8 @@ export type ComposerCommandItem =
       acpRegistryIconUrl: string | undefined;
       label: string;
       description: string;
-    };
+    }
+  | PaperFrameMenuItem;
 
 const HIDDEN_BY_MODAL = '[aria-hidden="true"], [inert]';
 
@@ -357,6 +360,9 @@ const ComposerCommandMenuItem = memo(function ComposerCommandMenuItem(props: {
           className="size-4 shrink-0"
           iconClassName="size-4"
         />
+      ) : null}
+      {props.item.type === "paper-frame" ? (
+        <PaperFrameMenuThumb item={props.item} active={props.isActive} />
       ) : null}
       {pullRequestPresentation ? (
         <pullRequestPresentation.Icon
