@@ -33,6 +33,7 @@ import {
   SettingsSection,
 } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
+import { PaperIntegrationRow } from "./PaperIntegrationRow";
 import {
   useScopedSettings,
   useScopedSettingsMixed,
@@ -62,6 +63,7 @@ export function LabsSettingsPanel() {
         <FastWorktreeCheckoutRow />
         {isElectron && !isMacPlatform(navigator.platform) ? <KeepRunningInTrayRow /> : null}
         <DeleteOldToolCallsRow />
+        <PaperIntegrationRow />
       </SettingsSection>
     </SettingsPageContainer>
   );
