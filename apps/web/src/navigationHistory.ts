@@ -1,14 +1,8 @@
 import type { RouterHistory } from "@tanstack/react-router";
-import { useSyncExternalStore } from "react";
 
 import { isElectron } from "./env";
 
 export type HistoryDirection = "back" | "forward";
-
-function subscribeToNavigationHistory(onChange: () => void): () => void {
-  window.navigation.addEventListener("currententrychange", onChange);
-  return () => window.navigation.removeEventListener("currententrychange", onChange);
-}
 
 export function canNavigateHistory(direction: HistoryDirection): boolean {
   return direction === "back" ? window.navigation.canGoBack : window.navigation.canGoForward;
@@ -94,9 +88,4 @@ export function skipEmbeddedPages(history: RouterHistory): RouterHistory {
     if (!moveThroughAppPages(1)) forward(options);
   };
   return history;
-}
-
-/** Only for Electron: older browsers lack the Navigation API. */
-export function useCanNavigateHistory(direction: HistoryDirection): boolean {
-  return useSyncExternalStore(subscribeToNavigationHistory, () => canNavigateHistory(direction));
 }
