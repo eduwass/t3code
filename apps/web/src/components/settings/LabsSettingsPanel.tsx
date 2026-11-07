@@ -35,6 +35,7 @@ import {
   SettingsSection,
 } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
+import { PaperIntegrationRow } from "./PaperIntegrationRow";
 import {
   useScopedSettings,
   useScopedSettingsMixed,
@@ -133,6 +134,7 @@ function LabsSettings() {
         <SimlockHostsRow />
         <FastWorktreeCheckoutRow />
         <AgentFeedbackRow />
+        <PaperIntegrationRow />
       </SettingsSection>
     </SettingsPageContainer>
   );

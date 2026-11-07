@@ -652,6 +652,10 @@
       "types": "./src/work-log/entryIcon.ts",
       "default": "./src/work-log/entryIcon.ts"
     },
+    "./work-log/paper-tools": {
+      "types": "./src/work-log/paperTools.ts",
+      "default": "./src/work-log/paperTools.ts"
+    },
     "./work-log/presentation": {
       "types": "./src/work-log/presentation.ts",
       "default": "./src/work-log/presentation.ts"
