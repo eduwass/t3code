@@ -7,7 +7,14 @@ import {
 } from "./orchestrationV2.ts";
 import { OrchestrationDispatchCommandError } from "./orchestrationDispatch.ts";
 import { AgentToolsList, AgentToolsListError, AgentToolsListInput } from "./agentTools.ts";
-import { PaperRequest, PaperResponse, PaperUnavailableError } from "./paper.ts";
+import {
+  PaperAccountRequest,
+  PaperAccountResponse,
+  PaperRequest,
+  PaperResponse,
+  PaperSignInError,
+  PaperUnavailableError,
+} from "./paper.ts";
 import {
   McpAppCallToolInput,
   McpAppCallToolResult,
@@ -608,6 +615,7 @@ export const WS_METHODS = {
   serverGetConfig: "server.getConfig",
   serverGetNpmRelease: "server.getNpmRelease",
   paperRequest: "paper.request",
+  paperAccount: "paper.account",
   serverRefreshProviders: "server.refreshProviders",
   toolsList: "tools.list",
   serverGetProviderRuntimeModeLimits: "server.getProviderRuntimeModeLimits",
@@ -956,6 +964,13 @@ const WsPaperRequestRpc = Rpc.make(WS_METHODS.paperRequest, {
   payload: PaperRequest,
   success: PaperResponse,
   error: Schema.Union([PaperUnavailableError, EnvironmentAuthorizationError]),
+});
+
+// Signing in or out replaces the server's Paper credential.
+const WsPaperAccountRpc = Rpc.make(WS_METHODS.paperAccount, {
+  payload: PaperAccountRequest,
+  success: PaperAccountResponse,
+  error: Schema.Union([PaperSignInError, EnvironmentAuthorizationError]),
 });
 
 const WsServerGetNpmReleaseRpc = Rpc.make(WS_METHODS.serverGetNpmRelease, {
@@ -2652,6 +2667,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsServerUpdateServerRpc,
   WsServerGetNpmReleaseRpc,
   WsPaperRequestRpc,
+  WsPaperAccountRpc,
   WsServerUpdateServerWithProgressRpc,
   WsServerCommitDesktopUpdateRpc,
   WsServerUpsertKeybindingRpc,
