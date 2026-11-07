@@ -243,6 +243,7 @@ import * as ProviderInstallation from "./provider/providerInstallation.ts";
 import * as ServerSelfUpdate from "./cloud/selfUpdate.ts";
 import * as NpmRelease from "./cloud/npmRelease.ts";
 import * as RelayTracing from "./cloud/relayTracing.ts";
+import * as PaperService from "./paper/PaperService.ts";
 import * as ServerLifecycleEvents from "./serverLifecycleEvents.ts";
 import * as ServerRuntimeStartup from "./serverRuntimeStartup.ts";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
@@ -3433,6 +3434,7 @@ const layerWsRpc = (
         const providerInstallation = yield* ProviderInstallation.ProviderInstallation;
         const serverSelfUpdate = yield* ServerSelfUpdate.ServerSelfUpdate;
         const npmRelease = yield* NpmRelease.NpmRelease;
+        const paperService = yield* PaperService.PaperService;
         const config = yield* ServerConfig.ServerConfig;
         const storageCleanup = yield* StorageCleanup.StorageCleanup;
         const databaseStorage = yield* DatabaseStorage.DatabaseStorage;
@@ -4256,6 +4258,7 @@ const layerWsRpc = (
           [WS_METHODS.providerInstallRemove]: (input) => providerInstallation.remove(input),
           [WS_METHODS.serverUpdateServer]: (input) => serverSelfUpdate.update(input),
           [WS_METHODS.serverGetNpmRelease]: (input) => npmRelease.get(input),
+          [WS_METHODS.paperRequest]: (input) => paperService.request(input),
           [WS_METHODS.serverUpdateServerWithProgress]: (input) =>
             ServerSelfUpdate.updateProgressStream(serverSelfUpdate, input),
           [WS_METHODS.serverCommitDesktopUpdate]: (input) =>
