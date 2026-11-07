@@ -26,6 +26,8 @@ import { ListActionRow } from "../../components/ui/ListActionRow";
 import { ListSection } from "../../components/ui/ListSection";
 import { collectMobileAssistantTextSelectors } from "../../lib/assistantCitationSelection";
 import { Button } from "../../components/ui/Button";
+import { PAPER_FRAME_CONTEXT_KIND } from "@t3tools/client-runtime/work-log/paper-frame-references";
+import { openPaperFrameReference } from "../paper/paperFrameViewerState";
 import * as Dialog from "../../components/ui/Dialog";
 import {
   ASSISTANT_CITATION_MAX_TEXT_LENGTH,
@@ -2455,7 +2457,7 @@ function renderFeedEntry(
           : m(
               msg`${plural({ count }, { one: part`${{ count }} agent`, other: part`${{ count }} agents` })}`,
             );
-    return (
+    const fold = (
       <View className="mb-1 flex-row items-center border-b border-border-subtle px-2">
         {entry.agentsOnly ? null : entry.workingSince && !entry.agents ? (
           <View className="min-h-11 min-w-0 flex-1 flex-row items-center">
@@ -2498,6 +2500,15 @@ function renderFeedEntry(
           />
         ) : null}
       </View>
+    );
+    // T3 Space fork: Paper thumbnails stay visible while the run is folded.
+    return entry.paperShots?.length ? (
+      <>
+        {fold}
+        <PaperShotsStrip environmentId={props.environmentId} shots={entry.paperShots} />
+      </>
+    ) : (
+      fold
     );
   }
 
@@ -2634,11 +2645,7 @@ function renderFeedEntry(
     return entry.paperShots?.length ? (
       <>
         {toggle}
-        <PaperShotsStrip
-          environmentId={props.environmentId}
-          shots={entry.paperShots}
-          onPressPreview={props.onPressPreview}
-        />
+        <PaperShotsStrip environmentId={props.environmentId} shots={entry.paperShots} />
       </>
     ) : (
       toggle
@@ -3354,6 +3361,14 @@ function UserMessageContent(props: UserMessageContentProps) {
     const record = props.context?.records.find(
       (record) => record.contextId === reference.contextId,
     );
+    if (reference.kind === PAPER_FRAME_CONTEXT_KIND) {
+      openPaperFrameReference(
+        props.environmentId,
+        reference.contextId,
+        record?.label ?? "Paper frame",
+      );
+      return;
+    }
     if (record?.kind === "mention" && "path" in record) {
       props.linkHandlers.onLinkPress?.(record.path);
       return;
@@ -5335,7 +5350,14 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
     }
     switch (entry.type) {
       case "run-fold":
-        if (entry.agents || entry.agentsOnly || entry.deferredWorkItemIds?.length) return undefined;
+        if (
+          entry.agents ||
+          entry.agentsOnly ||
+          entry.deferredWorkItemIds?.length ||
+          entry.paperShots?.length
+        ) {
+          return undefined;
+        }
         return resolveThreadFeedFixedItemSize(entry.type);
       case "work-toggle":
         return entry.thought || entry.streamingThoughtItemId ? undefined : WORK_GROUP_TOGGLE_HEIGHT;

@@ -2,7 +2,7 @@ import type { ThreadPendingApproval, ThreadPendingUserInput } from "../state/thr
 import { getProjectionArrayReplacementIndex } from "../state/orchestrationV2Projection.ts";
 import type { ThreadHistoryRow } from "../state/threadHistoryMerge.ts";
 import { linkRequestTargetName } from "../linkRequest.ts";
-import { paperShotsFromProjectedItems, type PaperShot } from "./paperTools.ts";
+import { paperShotsFromProjectedItems, paperShotsKey, type PaperShot } from "./paperTools.ts";
 import {
   selectRetainedTurnFoldAssistantIds,
   turnItemFoldReplyEntry,
@@ -323,6 +323,7 @@ type ThreadFeedEntryContent =
       readonly runId: RunId;
       readonly label: string;
       readonly expanded: boolean;
+      readonly paperShots?: ReadonlyArray<PaperShot>;
     }
   | {
       readonly type: "thinking";
@@ -2583,6 +2584,7 @@ export function deriveThreadFeedPresentation(
         new Set([...finalAnswerIds(sourceFeed), ...foldRetainedAssistantIds]),
         display.hasSubagents === true,
       );
+  const sourceEntriesById = new Map(sourceFeed.map((entry) => [entry.id, entry]));
   const collapsedEntryIds = new Set<string>();
   for (const fold of foldsByAnchorId.values()) {
     if (!expandedRunIds.has(fold.runId)) {
@@ -2685,9 +2687,21 @@ export function deriveThreadFeedPresentation(
       const historyEndOrdinal = expanded
         ? feedEntryHistoryEndOrdinal(entry)
         : fold.historyEndOrdinal;
+      // T3 Space fork: a collapsed run still shows its Paper screenshots.
+      const paperShots = expanded
+        ? []
+        : paperShotsFromProjectedItems(
+            [...fold.hiddenEntryIds].flatMap((id) => {
+              const hidden = sourceEntriesById.get(id);
+              return hidden?.type === "activity-group"
+                ? hidden.activities.map((activity) => activity.projectedItem)
+                : [];
+            }),
+          );
       let row = runFoldRowsCache.get(entry);
       if (
         !row ||
+        paperShotsKey(row.paperShots) !== paperShotsKey(paperShots) ||
         row.runId !== fold.runId ||
         row.createdAt !== fold.createdAt ||
         row.historyEndOrdinal !== historyEndOrdinal ||
@@ -2707,6 +2721,7 @@ export function deriveThreadFeedPresentation(
           label: fold.label,
           ...(agents && { agents: agents.counts }),
           expanded,
+          ...(paperShots.length > 0 ? { paperShots } : {}),
         };
         runFoldRowsCache.set(entry, row);
       }

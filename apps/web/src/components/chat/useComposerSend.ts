@@ -8,7 +8,7 @@ import {
   parseSideChatCommand,
 } from "@t3tools/shared/composerTrigger";
 import { readWorktreeBaseBranch } from "../../worktreeRepositoryChoiceStore";
-import { withPaperFrameRecords } from "../paper/paperFrameReferences";
+import { withPaperFrameRecords } from "@t3tools/client-runtime/work-log/paper-frame-references";
 import { armFreshSession, disarmFreshSession, readFreshSessionArm } from "./freshSessionArms";
 import {
   mergeDirectPreviewAnnotation,
