@@ -3,7 +3,7 @@ import { trimMessageText } from "@t3tools/shared/model";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { m } from "~/i18n/messages";
 import { useAtomValue } from "@effect/atom-react";
-import { paperFrameRecords } from "../paper/paperFrameReferences";
+import { paperFrameRecords } from "@t3tools/client-runtime/work-log/paper-frame-references";
 import {
   makeQueuedRunEditStore,
   makeQueuedRunsAtom,
