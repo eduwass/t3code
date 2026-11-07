@@ -14,6 +14,9 @@ import diffThemeCss from "~/lib/diffTheme.css?inline";
 import diffLineLabelsCss from "./diffLineLabels.css?inline";
 import { DiffTextSelection } from "./diffTextSelection";
 import styledDiffCodeViewCss from "./styledDiffCodeView.css?inline";
+import { useTheme } from "~/hooks/useTheme";
+import { resolveFileDiffPath } from "~/lib/diffRendering";
+import { PierreEntryIcon } from "../chat/PierreEntryIcon";
 import { DiffWorkerPoolProvider } from "../DiffWorkerPoolProvider";
 import { isScopedSelectAllEvent } from "../files/fileSurfaceChrome";
 import { isEditableOrSearchTarget } from "../files/sourceSelection";
@@ -71,6 +74,7 @@ export function StyledDiffCodeView<LAnnotation = undefined>({
   viewerRef,
   className,
   unsafeCSSExtra,
+  renderHeaderPrefix,
   ...props
 }: StyledDiffCodeViewProps<LAnnotation>) {
   const gt = useGT();
@@ -82,6 +86,7 @@ export function StyledDiffCodeView<LAnnotation = undefined>({
   const [selection] = useState(() => new DiffTextSelection<LAnnotation>());
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- drops the document listeners a press added
   useEffect(() => () => selection.stop(), [selection]);
+  const { resolvedTheme } = useTheme();
   return (
     <div
       className="contents"
@@ -99,6 +104,20 @@ export function StyledDiffCodeView<LAnnotation = undefined>({
             ["--diff-removed-label" as string]: JSON.stringify(removed),
             ["--diff-added-label" as string]: JSON.stringify(added),
           }}
+          renderHeaderPrefix={(item) => (
+            // The slot wraps its content in a block, so lay the toggle and icon out in a row here.
+            <span className="flex items-center">
+              {renderHeaderPrefix?.(item)}
+              <PierreEntryIcon
+                pathValue={
+                  item.type === "diff" ? resolveFileDiffPath(item.fileDiff) : item.file.name
+                }
+                kind="file"
+                theme={resolvedTheme}
+                className="mr-1.5"
+              />
+            </span>
+          )}
           {...(viewerRef ? { ref: viewerRef } : {})}
           className={
             className
