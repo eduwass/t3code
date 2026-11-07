@@ -374,6 +374,7 @@ import {
 } from "../../hooks/useSoftwareKeyboardOpen";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import type { TimelineScrollKey } from "./pageScrollController";
+import { useChatCanvas } from "./ChatCanvasContext";
 import { usePanelAnimationSettings } from "../../panelAnimations";
 import { readHostEnvironmentId } from "../../state/primaryEnvironment";
 import {
@@ -3357,12 +3358,15 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       composerEditorRef.current?.isCaretOnVisualEdge(edge) === true,
   );
 
+  const timelineScrollNode = useChatCanvas()?.timeline ?? null;
   const onComposerCommandKey = (key: string, event: KeyboardEvent, isTaskItem?: boolean) => {
     if (key === "Escape" && composerSendHeld && !event.isComposing) {
       cancelHeldSend();
       return true;
     }
     return composerCommandKeyHandler({
+      timelineScrollNode,
+      hasPendingUserInputs: pendingUserInputs.length > 0,
       keybindings,
       getShortcutContext,
       sendShortcut: settings.sendShortcut,
