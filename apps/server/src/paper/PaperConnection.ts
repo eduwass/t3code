@@ -1,7 +1,7 @@
 // T3 Space fork: one long-lived MCP client to Paper, spoken over the stdio of a
 // shell command (on a Linux box, usually `ssh <mac> "~/.paper/bin/paper mcp"`).
 // MCP frames are JSON-RPC lines; replies are matched to requests by id.
-// @effect-diagnostics globalJsonInEffect:off
+// oxlint-disable effecttsgo/global-json-in-effect -- Paper's MCP messages are untyped JSON, checked field by field where they are read.
 import { PaperUnavailableError } from "@t3tools/contracts";
 import * as Deferred from "effect/Deferred";
 import * as Duration from "effect/Duration";
@@ -31,7 +31,12 @@ const unreachable = (detail: string) =>
   new PaperUnavailableError({ reason: "unreachable", detail });
 
 export interface PaperToolResult {
-  readonly content: ReadonlyArray<{ readonly type: string; readonly text?: string }>;
+  readonly content: ReadonlyArray<{
+    readonly type: string;
+    readonly text?: string;
+    readonly data?: string;
+    readonly mimeType?: string;
+  }>;
   readonly isError: boolean;
 }
 

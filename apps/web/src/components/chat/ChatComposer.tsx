@@ -3,6 +3,7 @@ import { composerRequiresModifier } from "@t3tools/client-runtime/composer-short
 import { voiceMessageDuration } from "@t3tools/shared/speech";
 import { recordingFile } from "../files/voiceWaveform";
 import { VoiceInputSetup } from "./VoiceInputSetup";
+import { paperFrameMentionMarkdown } from "../paper/paperFrameReferences";
 import { useComposerTypingGuard } from "./useComposerTypingGuard";
 import { insertAttachmentReferencesForDraft } from "./composerAttachmentReferences";
 import type { ComposerAttachmentInsertion } from "@t3tools/client-runtime/composer-editor/attachment-insertion";
@@ -2790,6 +2791,18 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       if (applied) {
         setComposerHighlightedItemId(null);
       }
+      return;
+    }
+    if (item.type === "paper-frame") {
+      const reference = trigger.kind === "path" ? paperFrameMentionMarkdown(item.frame) : null;
+      if (reference === null) return;
+      const replacement = `${reference} `;
+      const applied = applyPromptReplacement(
+        trigger.rangeStart,
+        extendReplacementRangeForTrailingSpace(snapshot.value, trigger.rangeEnd, replacement),
+        replacement,
+      );
+      if (applied) setComposerHighlightedItemId(null);
       return;
     }
     if (item.type === "environment") {
