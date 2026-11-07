@@ -1,5 +1,6 @@
 import ChatMarkdown from "./ChatMarkdown";
 import type { MarkdownExtensions } from "~/markdown/wordsHast";
+import { PAPER_FRAME_CONTEXT_KIND, PaperFrameContextChip } from "./paper/composerPaperFrames";
 import { isUserAuthoredReviewComment } from "@t3tools/shared/reviewCommentFormat";
 import { ReadOnlySourcePreview } from "./files/AttachmentFilePreview";
 import type {
@@ -659,6 +660,7 @@ export function ComposerContextReferenceChip(props: {
   contextId: string;
   label: string;
 }): ReactElement {
+  if (props.kind === PAPER_FRAME_CONTEXT_KIND) return <PaperFrameContextChip {...props} />;
   const records = use(ComposerContextRecordsContext);
   return composerContextPresentationRegistry.render(props.kind, records.get(props.contextId), {
     label: props.label,
