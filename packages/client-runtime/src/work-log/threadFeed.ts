@@ -1,5 +1,6 @@
 import type { ThreadPendingApproval, ThreadPendingUserInput } from "../state/threadRequests.ts";
 import { linkRequestTargetName } from "../linkRequest.ts";
+import { paperShotsFromProjectedItems, type PaperShot } from "./paperTools.ts";
 import {
   selectRetainedTurnFoldAssistantIds,
   turnItemFoldReplyEntry,
@@ -245,6 +246,7 @@ type ThreadFeedEntryContent =
       readonly live: boolean;
       readonly shimmer: boolean;
       readonly thought?: string;
+      readonly paperShots?: ReadonlyArray<PaperShot>;
     }
   | {
       /** Images the agent opened in the tool group above, kept visible while the group is collapsed. */
@@ -2488,6 +2490,7 @@ function appendToolGroupRows(
     })(),
     live,
     shimmer,
+    paperShots: paperShotsFromProjectedItems(activities.map((activity) => activity.projectedItem)),
   });
   if (!expanded) return;
   result.push({
