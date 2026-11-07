@@ -591,6 +591,10 @@
       "types": "./src/work-log/threadFeed.ts",
       "default": "./src/work-log/threadFeed.ts"
     },
+    "./work-log/paper-frame-references": {
+      "types": "./src/work-log/paperFrameReferences.ts",
+      "default": "./src/work-log/paperFrameReferences.ts"
+    },
     "./work-log/paper-tools": {
       "types": "./src/work-log/paperTools.ts",
       "default": "./src/work-log/paperTools.ts"
