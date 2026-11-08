@@ -677,6 +677,7 @@ type MessagesTimelineRowContent =
       runId: RunId;
       label: string;
       expanded: boolean;
+      paperShots?: ReadonlyArray<PaperShot>;
     }
   | {
       kind: "attempt-fold";
@@ -2401,6 +2402,12 @@ export function deriveMessagesTimelineRows(
           ? [String(entry.entry.projectedItem.sourceItemId)]
           : [];
       });
+      const foldPaperShots = paperShotsFromProjectedItems(
+        [...turnFold.entryIds].map((entryId) => {
+          const entry = timelineEntryById.get(entryId);
+          return entry?.kind === "work" ? entry.entry.projectedItem : undefined;
+        }),
+      );
       nextRows.push({
         kind: "turn-fold",
         id: `turn-fold:${turnFold.runId}`,
@@ -2415,6 +2422,8 @@ export function deriveMessagesTimelineRows(
         label: turnFold.label,
         agents: agentsByRun.get(turnFold.runId),
         expanded,
+        // Collapsed, the run's Paper frames stay under the fold; expanded, its tool rows show them.
+        ...(expanded ? {} : { paperShots: foldPaperShots }),
       });
     }
 
@@ -3344,6 +3353,8 @@ function isRowUnchanged(a: MessagesTimelineRow, b: MessagesTimelineRow): boolean
         a.label === bf.label &&
         a.expanded === bf.expanded &&
         (a.kind !== "turn-fold" || (bf.kind === "turn-fold" && shallow(a.agents, bf.agents))) &&
+        paperShotsKey("paperShots" in a ? a.paperShots : undefined) ===
+          paperShotsKey("paperShots" in bf ? bf.paperShots : undefined) &&
         anchors.length === nextAnchors.length &&
         anchors.every((id, index) => id === nextAnchors[index])
       );
