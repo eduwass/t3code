@@ -37,6 +37,7 @@ import { useSearchableSetting, useSettingsSubsection } from "./settingsSearch";
 import { AdvancedSettings } from "./AdvancedSettings";
 import { PanelAnimationsPreview } from "./PanelAnimationsPreview";
 import { TypographySection } from "./TypographySettings";
+import { CodeThemeSection } from "../../codeThemes/CodeThemeSettings";
 import { ThreadDetailsItemsRow } from "./ThreadDetailsItemsRow";
 import { SidebarRowLayoutRow } from "./SidebarRowLayoutRow";
 
@@ -556,6 +557,7 @@ export function AppearanceSettingsPanel() {
       </SettingsSection>
 
       <TypographySection />
+      <CodeThemeSection />
     </SettingsPageContainer>
   );
 }
