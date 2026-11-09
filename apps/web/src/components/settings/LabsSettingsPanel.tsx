@@ -34,6 +34,7 @@ import {
 } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 import { PaperIntegrationRow } from "./PaperIntegrationRow";
+import { CodeThemesLabsRow } from "../../codeThemes/CodeThemeSettings";
 import {
   useScopedSettings,
   useScopedSettingsMixed,
@@ -64,6 +65,7 @@ export function LabsSettingsPanel() {
         {isElectron && !isMacPlatform(navigator.platform) ? <KeepRunningInTrayRow /> : null}
         <DeleteOldToolCallsRow />
         <PaperIntegrationRow />
+        <CodeThemesLabsRow />
       </SettingsSection>
     </SettingsPageContainer>
   );
