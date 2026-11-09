@@ -18,6 +18,7 @@ import {
   subscribeToThemeSyntax,
 } from "../themePalette";
 import { READABLE_LIGHT_THEME_NAME } from "./readableSyntaxTheme";
+import { codeThemeFor, STARTUP_CODE_THEME_SETTINGS } from "../codeThemes/codeThemes";
 
 // Light mode uses a darker pierre-light so syntax stays readable on every code surface.
 export const DIFF_THEME_NAMES = {
@@ -43,6 +44,8 @@ function syntaxThemeName(theme: "light" | "dark", syntax: ThemeSyntax): string {
 
 // Imported syntax colors become a Highlights palette once it resolves; until then code keeps Pierre.
 export function resolveDiffThemeName(theme: "light" | "dark"): DiffThemeName {
+  const picked = codeThemeFor(STARTUP_CODE_THEME_SETTINGS, theme);
+  if (picked) return picked;
   const syntax = getAppliedThemeSyntax(theme);
   if (!syntax) return DIFF_THEME_NAMES[theme];
   const name = syntaxThemeName(theme, syntax);
