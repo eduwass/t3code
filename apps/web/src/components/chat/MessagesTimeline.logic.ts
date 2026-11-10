@@ -42,7 +42,6 @@ import {
   type ToolGroupSummaryKind,
   type ViewedImage,
   liveThoughtLine,
-  workEntryHiddenByToolCallVisibility,
   workEntryIsFoldableTrailingActivity,
 } from "@t3tools/client-runtime/work-log/presentation";
 import {
@@ -74,7 +73,14 @@ import {
 } from "@t3tools/contracts";
 import type { ThreadRunSummary } from "@t3tools/client-runtime/state/shell";
 import type { ThreadHistoryGapSeam } from "@t3tools/client-runtime/state/threads";
-import type { ToolCallVisibility } from "@t3tools/contracts/settings";
+import {
+  chatDisplayFoldsEntry,
+  chatDisplayHiddenSummary,
+  chatDisplayImageEntries,
+  chatDisplayImagesKey,
+  chatDisplayRemovesEntry,
+  type TimelineToolCallVisibility,
+} from "../../chatDisplay/chatDisplay";
 import { resolveT3McpToolDefinition } from "@t3tools/shared/t3McpToolPresentation";
 import { compactDynamicToolOutput } from "@t3tools/shared/toolOutput";
 import {
@@ -631,6 +637,7 @@ type MessagesTimelineRowContent =
       toolSourceKey?: string;
       hasFailure: boolean;
       paperShots?: ReadonlyArray<PaperShot>;
+      viewedImages?: ReadonlyArray<WorkLogEntry>;
     }
   | {
       /** Images the agent opened in the tool group above, kept visible while the group is collapsed. */
@@ -648,6 +655,7 @@ type MessagesTimelineRowContent =
       label: string;
       expanded: boolean;
       paperShots?: ReadonlyArray<PaperShot>;
+      viewedImages?: ReadonlyArray<WorkLogEntry>;
     }
   | {
       kind: "attempt-fold";
@@ -1812,7 +1820,7 @@ function timelineRowEntries(
     shown = entries.filter(
       (entry) =>
         entry.kind !== "work" ||
-        !workEntryHiddenByToolCallVisibility(entry.entry, visibility) ||
+        !chatDisplayRemovesEntry(entry.entry, visibility) ||
         // Keep deferred-turn anchors so their fold stays reachable even when tool calls are hidden.
         entry.entry.projectedItem?.item.deferredWork?.deferredTurn === true,
     );
@@ -1878,7 +1886,7 @@ export function deriveMessagesTimelineRows(
     historyGaps?: ReadonlyArray<ThreadHistoryGapSeam> | undefined;
     availableRevertTurnCounts?: ReadonlyMap<RunId | null, number> | undefined;
     worktreeSetup?: WorktreeSetupSnapshot | null;
-    toolCallVisibility?: ToolCallVisibility;
+    toolCallVisibility?: TimelineToolCallVisibility;
     revealedMessageId?: MessageId | null;
   },
   resolve: MessageResolver = m,
@@ -2006,7 +2014,7 @@ export function deriveMessagesTimelineRows(
     input.toolCallVisibility !== undefined &&
     input.toolCallVisibility !== "showAll" &&
     input.toolCallVisibility !== "zen" &&
-    workEntryHiddenByToolCallVisibility(entry, input.toolCallVisibility);
+    chatDisplayRemovesEntry(entry, input.toolCallVisibility);
 
   const activeToolEntries: Array<Extract<TimelineEntry, { kind: "work" }>> = [];
   if (input.isWorking && (unsettledRunId !== null || runlessWorkActive)) {
@@ -2250,7 +2258,17 @@ export function deriveMessagesTimelineRows(
         label: turnFold.label,
         expanded,
         // Collapsed, the run's Paper frames stay under the fold; expanded, its tool rows show them.
-        ...(expanded ? {} : { paperShots: foldPaperShots }),
+        ...(expanded
+          ? {}
+          : {
+              paperShots: foldPaperShots,
+              viewedImages: chatDisplayImageEntries(
+                [...turnFold.entryIds].map((entryId) => {
+                  const entry = timelineEntryById.get(entryId);
+                  return entry?.kind === "work" ? entry.entry : undefined;
+                }),
+              ),
+            }),
       });
     }
 
@@ -2376,6 +2394,8 @@ export function deriveMessagesTimelineRows(
         continue;
       }
       const groupedEntries = [timelineEntry.entry];
+      // T3 Space: calls the chat display hides fold into a group of their own.
+      const groupFolded = chatDisplayFoldsEntry(timelineEntry.entry, input.toolCallVisibility);
       let cursor = index + 1;
       if (!standaloneTrailingWorkEntryIds.has(timelineEntry.id)) {
         while (cursor < timelineEntries.length) {
@@ -2401,7 +2421,8 @@ export function deriveMessagesTimelineRows(
             foldsByAnchorEntryId.has(nextEntry.id) ||
             supersededFoldsByAnchorEntryId.has(nextEntry.id) ||
             (nextEntry.entry.runId ?? null) !== (timelineEntry.entry.runId ?? null) ||
-            nextEntry.attempt?.id !== timelineEntry.attempt?.id
+            nextEntry.attempt?.id !== timelineEntry.attempt?.id ||
+            chatDisplayFoldsEntry(nextEntry.entry, input.toolCallVisibility) !== groupFolded
           ) {
             break;
           }
@@ -2421,7 +2442,7 @@ export function deriveMessagesTimelineRows(
       );
       if (visibleGroupedEntries.length > 0) {
         const activeInProgressToolEntries = visibleGroupedEntries.filter(workEntryIsInActiveRun);
-        if (activeInProgressToolEntries.length > 0) {
+        if (activeInProgressToolEntries.length > 0 && !groupFolded) {
           const groupId = workGroupId(timelineEntry.id);
           const expanded = input.expandedWorkGroupIds?.has(groupId) ?? false;
           const latestActiveToolEntry = activeInProgressToolEntries.at(-1)!;
@@ -2443,6 +2464,7 @@ export function deriveMessagesTimelineRows(
           }
         } else if (
           visibleGroupedEntries.length === 1 &&
+          !groupFolded &&
           workLogEntryIsToolLike(visibleGroupedEntries[0]!)
         ) {
           const singleEntry = visibleGroupedEntries[0]!;
@@ -2491,9 +2513,11 @@ export function deriveMessagesTimelineRows(
             hiddenCount: visibleGroupedEntries.length,
             expanded,
             summary:
-              singleEntry !== null && !workLogEntryIsToolLike(singleEntry)
-                ? singleEntry.label
-                : summarizeToolGroup(visibleGroupedEntries, resolve, input.locale).summary,
+              groupFolded && typeof input.toolCallVisibility === "object"
+                ? chatDisplayHiddenSummary(visibleGroupedEntries, input.toolCallVisibility)
+                : singleEntry !== null && !workLogEntryIsToolLike(singleEntry)
+                  ? singleEntry.label
+                  : summarizeToolGroup(visibleGroupedEntries, resolve, input.locale).summary,
             summaryKind,
             ...(groupToolSurface ? { toolSurface: groupToolSurface } : {}),
             ...(groupToolIcon ? { toolIcon: groupToolIcon } : {}),
@@ -2504,6 +2528,7 @@ export function deriveMessagesTimelineRows(
             paperShots: paperShotsFromProjectedItems(
               visibleGroupedEntries.map((entry) => entry.projectedItem),
             ),
+            viewedImages: chatDisplayImageEntries(visibleGroupedEntries),
           });
           if (expanded) {
             nextRows.push(
@@ -3157,6 +3182,8 @@ function isRowUnchanged(a: MessagesTimelineRow, b: MessagesTimelineRow): boolean
         a.expanded === bf.expanded &&
         paperShotsKey("paperShots" in a ? a.paperShots : undefined) ===
           paperShotsKey("paperShots" in bf ? bf.paperShots : undefined) &&
+        chatDisplayImagesKey("viewedImages" in a ? a.viewedImages : undefined) ===
+          chatDisplayImagesKey("viewedImages" in bf ? bf.viewedImages : undefined) &&
         anchors.length === nextAnchors.length &&
         anchors.every((id, index) => id === nextAnchors[index])
       );
@@ -3250,7 +3277,8 @@ function isRowUnchanged(a: MessagesTimelineRow, b: MessagesTimelineRow): boolean
         a.toolSurface === bw.toolSurface &&
         Equal.equals(a.toolIcon, bw.toolIcon) &&
         a.hasFailure === bw.hasFailure &&
-        paperShotsKey(a.paperShots) === paperShotsKey(bw.paperShots)
+        paperShotsKey(a.paperShots) === paperShotsKey(bw.paperShots) &&
+        chatDisplayImagesKey(a.viewedImages) === chatDisplayImagesKey(bw.viewedImages)
       );
     }
 
