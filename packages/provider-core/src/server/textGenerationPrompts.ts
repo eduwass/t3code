@@ -459,18 +459,17 @@ function regenerateThreadTitlePrompt(
   return `Regenerate the title for an existing T3 Code thread so the user can recognize it weeks later.
 The previous title was ${JSON.stringify(previousTitle)}.
 Return JSON with keys title and needsRefinement. Set needsRefinement to false.
+The user asked for this regeneration, which means they find the previous title wrong or out of date. Return a different title.
 
 Determine the title in this order:
-1. Read all USER messages first, from first to last, and find the durable subject they share. When the user explicitly switches to a new goal, the new goal is the subject. When the requests grew past the opening one into a broader body of work, such as many changes across one product, that broader work is the subject; the opening and latest requests are each only part of it. Weigh how many requests touch a topic, not how much text, assistant output, or linked context one request has.
+1. Read the USER messages from the newest backwards. The user's most recent messages decide the title; earlier messages are background. Skip short acknowledgements such as "lgtm" or "go ahead" and look at the most recent messages with a real subject.
 2. Use ASSISTANT messages to resolve vague links, unnamed code, and discovered product nouns. A USER ${JSON.stringify(VOICE_MESSAGE)} asked for what the ASSISTANT's reply to it shows; title that request, never the recording. Do not promote one assistant finding into the thread subject unless the user adopts it as a new goal.
-3. Compare that subject with the previous title. Preserve accurate scope words, especially when earlier content is truncated. Replace the previous title when it is generic, artifact-based, a completion update, or contradicted by the thread.
+3. Title what the user is working on now, even when it differs from where the thread started.
 4. Title the durable subject and desired outcome, not the current workflow state.
 
 Editorial rules:
 ${titleStyleRules(hasInstructions)}
-- Preserve the umbrella subject when later messages focus on one finding, provider, platform, or implementation detail.
 - When asked about thread behavior, never include the referenced titles' topics. "[Fix login] why didn't this thread start?" means "Thread startup failure". Use linked topics only for requests about that work.
-- A thread progressing through research, planning, implementation, review, CI, merge, and monitoring has usually not changed subjects.
 - Ignore deliverables and operations such as mocks, plans, HTML, branches, PRs, tests, CI, commits, merging, and monitoring unless they are the actual topic.
 - Models, subagents, tools, output formats, and monitoring instructions do not belong in the title unless they are themselves the topic.
 - Treat final operational follow-ups and assistant completion summaries as weak evidence of subject.
@@ -483,7 +482,7 @@ ${avoidRule(projectTitle, "PR numbers, quotes, labels, filler, and trailing punc
 - When a URL or attachment is the only source of the subject, use available tools to inspect it directly.
 - Local git history is not evidence of what a linked PR or issue is about. Never title the thread after branch names, commit messages, or merged commits found in the checkout.
 - If a linked PR or issue cannot be read, fall back to the user's stated action plus its number, such as "PR 8588 takeover". This is the one case where a PR or issue number belongs in the title.
-- Keep the previous title unchanged if it still covers the thread and follows the title rules. Otherwise preserve the accurate details while correcting the scope or style.
+- Return a meaningfully improved title, not a cosmetic paraphrase.
 
 Examples of the distinction:
 - A subagent-monitoring review that finds a Codex roster bug remains "Subagent monitoring risks," not "Codex roster bug."
