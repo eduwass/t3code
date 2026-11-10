@@ -2,6 +2,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { resolveEnvironmentMachineKind } from "@t3tools/contracts/server";
 import { fileDisplayName, foldSearchText } from "@t3tools/shared/path";
+import { useChatDisplayEnabled } from "../../chatDisplay/chatDisplay";
 import { CheckIcon, ChevronDownIcon, FolderIcon, LayersIcon } from "lucide-react";
 import { Fragment, useState, type ReactNode } from "react";
 import { T, useGT, useMessages, Var } from "gt-react";
@@ -87,8 +88,13 @@ export function SettingsScopeSentence() {
   const scope = useOptionalSettingsScope();
   const pathname = useRenderedSettingsPathname();
   const { environments } = useEnvironments();
+  const [chatDisplayEnabled] = useChatDisplayEnabled();
   if (pathname === "/settings/access") return <AccessScopeSentence />;
-  if (scope === null || SETTINGS_DEVICE_ONLY_PATHS.has(pathname)) return null;
+  // T3 Space: the Chat page's chat display section is scoped, so it gets the picker.
+  const deviceOnly =
+    SETTINGS_DEVICE_ONLY_PATHS.has(pathname) &&
+    !(chatDisplayEnabled && pathname === "/settings/chat");
+  if (scope === null || deviceOnly) return null;
   const props: SettingsScopeMenuProps = {
     value: scope.search,
     singleEnvironment: scope.singleEnvironment,
