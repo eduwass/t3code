@@ -36,6 +36,7 @@ import { useSearchableSetting, useSettingsSubsection } from "./settingsSearch";
 import { PaperIntegrationRow } from "./PaperIntegrationRow";
 import { CodeThemesLabsRow } from "../../codeThemes/CodeThemeSettings";
 import { FileTreeLookLabsRow } from "../../fileTreeLook/FileTreeLookSettings";
+import { ChatDisplayLabsRow } from "../../chatDisplay/ChatDisplaySettings";
 import {
   useScopedSettings,
   useScopedSettingsMixed,
@@ -58,6 +59,7 @@ export function LabsSettingsPanel() {
         <BroadcastModeRow />
         {threadPopoutsSupported ? <ThreadPopoutWindowsRow /> : null}
         <FoldBackgroundUpdatesRow />
+        <ChatDisplayLabsRow />
         {/* Clerk is only mounted when this build has T3 Connect. */}
         {hasCloudPublicConfig() ? <GuestLinksRowWithSignIn /> : <GuestLinksRow />}
         <WorkflowsRow />
