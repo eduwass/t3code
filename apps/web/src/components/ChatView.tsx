@@ -3276,6 +3276,10 @@ export default function ChatView(props: ChatViewProps) {
       "thread.copyReference": ({ event }) => {
         if (!event.repeat) copyActiveThreadReference();
       },
+      "sideChat.new": ({ event }) => {
+        if (!sideChat.available || sideChatDisabledReason !== null) return false;
+        if (!event.repeat) void sideChat.open();
+      },
       "chat.find": () => {
         if (!isServerThread || serverConfig?.threadFind !== true || activeThreadKey === null)
           return false;
@@ -4232,7 +4236,11 @@ export default function ChatView(props: ChatViewProps) {
             <div
               {...(embedded
                 ? undefined
-                : workspaceAreaProps("composer", 2, showProviderSubagentBar ? "Subagent" : undefined))}
+                : workspaceAreaProps(
+                    "composer",
+                    2,
+                    showProviderSubagentBar ? "Subagent" : undefined,
+                  ))}
               ref={(overlay: HTMLDivElement | null) => {
                 setComposerOverlayElement(overlay);
                 attachFollowComposerOverlay(overlay);
