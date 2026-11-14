@@ -3116,66 +3116,58 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       handleThreadContextMenu(threadRef, position, source, true),
   );
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to window keydown for thread navigation shortcuts using the current thread list
-  useEffect(() => {
-    const onWindowKeyDown = (event: KeyboardEvent, capture: boolean) => {
-      if (event.defaultPrevented || event.repeat || isCommandPaletteOpen() || isModelPickerOpen()) {
-        return;
-      }
-      if (isInsideKeybindingCapture(event.target)) return;
-      const command = resolveShortcutCommand(event, keybindings, {
-        platform: navigator.platform,
-        context: threadShortcutContext(routeThreadRef),
-      });
-      const navigateToRowKey = (targetRowKey: string | null) => {
-        if (!targetRowKey) return false;
-        const targetDraftId = draftIdByRowKey.get(targetRowKey);
-        const targetThread = threadByKey.get(targetRowKey);
-        if (targetDraftId === undefined && !targetThread) return false;
-        event.preventDefault();
-        event.stopPropagation();
-        if (targetDraftId !== undefined) navigateToDraft(targetDraftId);
-        else if (targetThread)
-          navigateToThread(scopeThreadRef(targetThread.environmentId, targetThread.id));
-        return true;
-      };
-      // Traversal runs before a focused editor can consume the key. Jumps wait for the
-      // bubble phase, because focused widgets (the SSH host suggestions) claim them.
-      const traversalDirection = capture ? threadTraversalDirectionFromCommand(command) : null;
-      const jumpIndex = capture ? null : threadJumpIndexFromCommand(command ?? "");
-      if (traversalDirection === null && jumpIndex === null) return;
-      if (blockConfirmationShortcut(event)) return;
-      if (traversalDirection !== null) {
-        navigateToRowKey(
-          resolveAdjacentThreadId({
-            threadIds: orderedRowKeys,
-            currentThreadId: routeRowKey,
-            direction: traversalDirection,
-          }),
-        );
-        return;
-      }
-      if (jumpIndex === null) return;
-      navigateToRowKey(orderedRowKeys[jumpIndex] ?? null);
+  const onThreadNavigationKeyDown = useStableCallback((event: KeyboardEvent, capture: boolean) => {
+    if (event.defaultPrevented || event.repeat || isCommandPaletteOpen() || isModelPickerOpen()) {
+      return;
+    }
+    if (isInsideKeybindingCapture(event.target)) return;
+    const command = resolveShortcutCommand(event, keybindings, {
+      platform: navigator.platform,
+      context: threadShortcutContext(routeThreadRef),
+    });
+    const navigateToRowKey = (targetRowKey: string | null) => {
+      if (!targetRowKey) return false;
+      const targetDraftId = draftIdByRowKey.get(targetRowKey);
+      const targetThread = threadByKey.get(targetRowKey);
+      if (targetDraftId === undefined && !targetThread) return false;
+      event.preventDefault();
+      event.stopPropagation();
+      if (targetDraftId !== undefined) navigateToDraft(targetDraftId);
+      else if (targetThread)
+        navigateToThread(scopeThreadRef(targetThread.environmentId, targetThread.id));
+      return true;
     };
-    const onCaptureKeyDown = (event: KeyboardEvent) => onWindowKeyDown(event, true);
-    const onBubbleKeyDown = (event: KeyboardEvent) => onWindowKeyDown(event, false);
+    // Traversal runs before a focused editor can consume the key. Jumps wait for the
+    // bubble phase, because focused widgets (the SSH host suggestions) claim them.
+    const traversalDirection = capture ? threadTraversalDirectionFromCommand(command) : null;
+    const jumpIndex = capture ? null : threadJumpIndexFromCommand(command ?? "");
+    if (traversalDirection === null && jumpIndex === null) return;
+    if (blockConfirmationShortcut(event)) return;
+    if (traversalDirection !== null) {
+      navigateToRowKey(
+        resolveAdjacentThreadId({
+          threadIds: orderedRowKeys,
+          currentThreadId: routeRowKey,
+          direction: traversalDirection,
+        }),
+      );
+      return;
+    }
+    if (jumpIndex === null) return;
+    navigateToRowKey(orderedRowKeys[jumpIndex] ?? null);
+  });
+  // Keep the listeners attached when modifier tracking rerenders during the same key event.
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to window keydown for thread navigation shortcuts
+  useEffect(() => {
+    const onCaptureKeyDown = (event: KeyboardEvent) => onThreadNavigationKeyDown(event, true);
+    const onBubbleKeyDown = (event: KeyboardEvent) => onThreadNavigationKeyDown(event, false);
     window.addEventListener("keydown", onCaptureKeyDown, true);
     window.addEventListener("keydown", onBubbleKeyDown);
     return () => {
       window.removeEventListener("keydown", onCaptureKeyDown, true);
       window.removeEventListener("keydown", onBubbleKeyDown);
     };
-  }, [
-    draftIdByRowKey,
-    keybindings,
-    navigateToDraft,
-    navigateToThread,
-    orderedRowKeys,
-    routeRowKey,
-    routeThreadRef,
-    threadByKey,
-  ]);
+  }, [onThreadNavigationKeyDown]);
 
   const showJumpHints = useThreadJumpHintsVisible(keybindings, routeThreadRef);
   const draftJumpLabelById = showJumpHints
