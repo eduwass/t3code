@@ -2,7 +2,7 @@ import { createMemoryHistory } from "@tanstack/react-router";
 import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
 import type * as Context from "effect/Context";
 import { expect, it, vi } from "vite-plus/test";
-import { page, userEvent } from "vite-plus/test/browser";
+import { cdp, page, userEvent } from "vite-plus/test/browser";
 
 import { AppRoot } from "~/AppRoot";
 // The thread route loads ChatView lazily; its first transform would eat the test's timeout.
@@ -38,9 +38,12 @@ vi.mock(import("~/state/server"), async (original) => {
   const { compileResolvedKeybindingsConfig } = await import("@t3tools/shared/keybindings");
   const keybindings = compileResolvedKeybindingsConfig([
     { key: "mod+shift+]", command: "thread.next", when: "!previewFocus && !previewOpen" },
+    { key: "mod+shift+arrowdown", command: "thread.next" },
+    { key: "mod+shift+arrowup", command: "thread.previous" },
     { key: "mod+1", command: "thread.jump.1", when: "!previewFocus" },
     { key: "ctrl+e", command: "thread.next", when: "!terminalFocus" },
     { key: "ctrl+q", command: "thread.previous", when: "!terminalFocus" },
+    { key: "mod+2", command: "thread.jump.2", when: "!previewFocus" },
   ]);
   return { ...actual, primaryServerKeybindingsAtom: Atom.make(keybindings) };
 });
@@ -91,4 +94,48 @@ it("keeps custom thread shortcuts working after the composer takes focus", async
   input.focus();
   await userEvent.keyboard("{Meta>}1{/Meta}");
   expect(router.history.location.pathname).toBe(path(second.id));
+});
+
+it("navigates on the first remapped shortcut after physical Meta", async () => {
+  const [first, second] = [threadWithHistory("thread-a", 1), threadWithHistory("thread-b", 1)];
+  using _environment = installFakeEnvironment([first, second]);
+  using _platform = vi.spyOn(navigator, "platform", "get").mockReturnValue("Linux x86_64");
+  __setClientSettingsForTests({
+    ...DEFAULT_CLIENT_SETTINGS,
+    onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
+  });
+  await page.viewport(1400, 900);
+  const router = getRouter(
+    createMemoryHistory({ initialEntries: [`/${ENVIRONMENT_ID}/${first.id}`] }),
+  );
+  await router.load();
+  await using _app = await render(<AppRoot router={router} />, {
+    // AppRoot brings its own router.
+    router: false,
+  });
+  await expect.element(page.getByText(`Thread ${second.id}`).first()).toBeVisible();
+  await page.getByTestId("composer-editor").click();
+  const session = cdp();
+  const key = (type: "keyDown" | "keyUp", key: string, code: string, modifiers: number) =>
+    session.send("Input.dispatchKeyEvent", { type, key, code, modifiers });
+  // Omac leaves physical modifier events intact but replaces Meta with Control on shortcuts.
+  for (const [arrow, code, shift, target] of [
+    ["ArrowDown", "ArrowDown", true, second.id],
+    ["ArrowUp", "ArrowUp", true, first.id],
+    ["2", "Digit2", false, second.id],
+    ["1", "Digit1", false, first.id],
+  ] as const) {
+    await key("keyDown", "Meta", "MetaLeft", 4);
+    if (shift) await key("keyDown", "Shift", "ShiftLeft", 12);
+    try {
+      await key("keyDown", arrow, code, shift ? 10 : 2);
+      await key("keyUp", arrow, code, shift ? 10 : 2);
+      await vi.waitFor(() =>
+        expect(router.history.location.pathname).toBe(`/${ENVIRONMENT_ID}/${target}`),
+      );
+    } finally {
+      if (shift) await key("keyUp", "Shift", "ShiftLeft", 4);
+      await key("keyUp", "Meta", "MetaLeft", 0);
+    }
+  }
 });
