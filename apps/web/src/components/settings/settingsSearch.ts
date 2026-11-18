@@ -685,6 +685,7 @@ const SETTINGS_ROWS = [
       msg("beta compact compaction context window summarize pause codex claude pi opencode"),
     ],
   },
+  // oxlint-disable t3code/no-untranslated-copy -- T3 Space fork entries stay English.
   {
     id: "paper-integration",
     title: "Paper integration (T3 Space)",
@@ -740,6 +741,7 @@ const SETTINGS_ROWS = [
     scope: "environment",
     searchTerms: ["experiment paper live updates follow edits redraw refresh viewer"],
   },
+  // oxlint-enable t3code/no-untranslated-copy
   {
     id: "worktree-fast-checkout",
     title: msg("Fast worktree checkout"),
