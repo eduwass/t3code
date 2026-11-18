@@ -644,6 +644,7 @@ const SETTINGS_SEARCH_ITEMS = [
       msg("beta compact compaction context window summarize pause codex claude pi opencode"),
     ],
   },
+  // oxlint-disable t3code/no-untranslated-copy -- T3 Space fork entries stay English.
   {
     id: "mcp-gateway-beta",
     title: msg("MCP gateway"),
@@ -706,6 +707,7 @@ const SETTINGS_SEARCH_ITEMS = [
     scope: "environment",
     searchTerms: ["experiment paper live updates follow edits redraw refresh viewer"],
   },
+  // oxlint-enable t3code/no-untranslated-copy
   {
     id: "simlock-hosts",
     title: msg("Simlock device hosts (alpha)"),
