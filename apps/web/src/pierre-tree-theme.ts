@@ -1,6 +1,9 @@
 import type { CSSProperties, PointerEvent } from "react";
 
-export { default as PIERRE_TREE_UNSAFE_CSS } from "./pierre-tree-theme.css?inline";
+import { FILE_TREE_FOLDER_CSS } from "./fileTreeLook/folderIcons";
+import pierreTreeCss from "./pierre-tree-theme.css?inline";
+
+export const PIERRE_TREE_UNSAFE_CSS = pierreTreeCss + FILE_TREE_FOLDER_CSS;
 
 export function pierreTreeStyle(colorScheme: "light" | "dark"): CSSProperties {
   return {

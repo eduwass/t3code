@@ -65,22 +65,23 @@ export function resolvePierreIconForEntry(
   pathValue: string,
   kind: "file" | "directory",
   mimeType?: string,
+  resolver: typeof completeIconResolver = completeIconResolver,
 ): PierreIconResolution | null {
   if (kind === "directory") return null;
-  const icon = resolveFileIcon(pathValue);
+  const icon = resolveFileIcon(pathValue, resolver);
   return icon?.token === "default" && mimeType
-    ? resolveFileIcon(fileIconPathForMimeType(pathValue, mimeType))
+    ? resolveFileIcon(fileIconPathForMimeType(pathValue, mimeType), resolver)
     : icon;
 }
 
-function resolveFileIcon(pathValue: string) {
+function resolveFileIcon(pathValue: string, resolver: typeof completeIconResolver) {
   // @pierre/trees only splits paths on `/` and reads extensions from plain objects
   // (so `.constructor` resolves to Object.prototype).
-  const icon = completeIconResolver.resolveIcon("file-tree-icon-file", fileBasename(pathValue));
+  const icon = resolver.resolveIcon("file-tree-icon-file", fileBasename(pathValue));
   const token: unknown = icon?.token;
   return token === undefined || typeof token === "string"
     ? icon
-    : completeIconResolver.resolveIcon("file-tree-icon-file", "file");
+    : resolver.resolveIcon("file-tree-icon-file", "file");
 }
 
 const DOCUMENT_CHIP_KINDS: Readonly<Record<string, ContextChipAccentKind>> = {

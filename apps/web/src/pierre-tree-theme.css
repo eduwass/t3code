@@ -3,8 +3,9 @@
   --trees-selected-bg-override: color-mix(in srgb, currentColor 12%, transparent);
   --trees-hover-bg-override: color-mix(in srgb, currentColor 7%, transparent);
   --trees-border-color-override: color-mix(in srgb, currentColor 14%, transparent);
-  --trees-font-family-override: var(--font-sans);
-  --trees-font-size-override: 0.75rem;
+  --trees-font-family-override: var(--file-tree-font-family, var(--font-sans));
+  --trees-font-size-override: var(--file-tree-font-size, 0.75rem);
+  --trees-level-gap-override: var(--file-tree-indent);
 }
 [data-truncate-content="visible"] {
   overflow: hidden;
