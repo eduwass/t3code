@@ -37,6 +37,7 @@ import {
 import { useSearchableSetting } from "./settingsSearch";
 import { PaperIntegrationRow } from "./PaperIntegrationRow";
 import { CodeThemesLabsRow } from "../../codeThemes/CodeThemeSettings";
+import { FileTreeLookLabsRow } from "../../fileTreeLook/FileTreeLookSettings";
 import {
   useScopedSettings,
   useScopedSettingsMixed,
@@ -137,6 +138,7 @@ function LabsSettings() {
         <AgentFeedbackRow />
         <PaperIntegrationRow />
         <CodeThemesLabsRow />
+        <FileTreeLookLabsRow />
       </SettingsSection>
     </SettingsPageContainer>
   );
