@@ -38,6 +38,7 @@ import { AdvancedSettings } from "./AdvancedSettings";
 import { PanelAnimationsPreview } from "./PanelAnimationsPreview";
 import { TypographySection } from "./TypographySettings";
 import { CodeThemeSection } from "../../codeThemes/CodeThemeSettings";
+import { FileTreeLookSection } from "../../fileTreeLook/FileTreeLookSettings";
 import { ThreadDetailsItemsRow } from "./ThreadDetailsItemsRow";
 import { SidebarRowLayoutRow } from "./SidebarRowLayoutRow";
 
@@ -535,6 +536,7 @@ export function AppearanceSettingsPanel() {
 
       <TypographySection />
       <CodeThemeSection />
+      <FileTreeLookSection />
     </SettingsPageContainer>
   );
 }
