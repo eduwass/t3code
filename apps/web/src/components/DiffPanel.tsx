@@ -27,7 +27,6 @@ import {
   ChevronsDownUpIcon,
   ChevronsUpDownIcon,
 } from "lucide-react";
-import * as Schema from "effect/Schema";
 import { memo, type MouseEvent, useContext, useEffect, useRef, useState } from "react";
 import { useCodeViewFileReveal } from "./diffs/useCodeViewFileReveal";
 import { useCodeViewScrollRestore } from "./diffs/useCodeViewScrollRestore";
@@ -58,7 +57,7 @@ import {
   useDiffPanelSessionStore,
   useDiffPanelStore,
 } from "../diffPanelStore";
-import { useLocalStorage } from "../hooks/useLocalStorage";
+import { useDiffFileTreeOpen } from "../fileTreeLook/fileTreeLook";
 import { isTestChangedFile } from "@t3tools/shared/changedFileKind";
 import { workspaceRelativeFilePath } from "@t3tools/shared/path";
 import { isWorkspaceImagePreviewPath } from "@t3tools/shared/mediaPreview";
@@ -97,7 +96,7 @@ import { DiffPanelLoadingState, DiffPanelShell, type DiffPanelMode } from "./Dif
 import { useDiffWorkerPool, useDiffWorkerPoolReady } from "./DiffWorkerPoolProvider";
 import { DiffStatLabel } from "./chat/DiffStatLabel";
 import { AnnotatableCodeView, type AnnotatableCodeViewHandle } from "./diffs/AnnotatableCodeView";
-import { DiffFileTree } from "./diffs/DiffFileTree";
+import { DiffAllFilesTree } from "../fileTreeLook/DiffAllFilesTree";
 import { FileExplorerPane } from "./files/FileExplorerPane";
 import { diffFileTreeEntries } from "./diffs/diffFileTree.logic";
 import { getDiffHeaderClickAction, getDiffHeaderTitle } from "./diffs/diffHeaderClick";
@@ -304,11 +303,7 @@ export default function DiffPanel({
   const wordWrap = wordWrapOverride ?? settings.wordWrap;
   const diffIgnoreWhitespace =
     useDiffPanelSessionStore((state) => state.ignoreWhitespace) ?? settings.diffIgnoreWhitespace;
-  const [fileTreeOpen, setFileTreeOpen] = useLocalStorage(
-    DIFF_FILE_TREE_STORAGE_KEY,
-    false,
-    Schema.Boolean,
-  );
+  const [fileTreeOpen, setFileTreeOpen] = useDiffFileTreeOpen(DIFF_FILE_TREE_STORAGE_KEY);
   const [hideTestFiles, setHideTestFiles] = useHideTestFiles();
   const [baseRefQuery, setBaseRefQuery] = useState("");
   const [baseRefPickerOpen, setBaseRefPickerOpen] = useState(false);
@@ -2171,12 +2166,24 @@ export default function DiffPanel({
                     defaultWidthFraction={0.4}
                     resizeLabel={gt`Resize Changes files`}
                   >
-                    <DiffFileTree
+                    <DiffAllFilesTree
                       ariaLabel={gt`${{ section: reviewSectionTitle }} files`}
                       entries={fileTreeEntries}
                       selectedPath={selectedFilePath}
                       revealRequestId={selectedFileRevealRequestId}
                       onSelectFile={revealDiffFile}
+                      revealDiffFile={revealDiffFile}
+                      project={
+                        activeThread && activeCwd && threadRef
+                          ? {
+                              environmentId: activeThread.environmentId,
+                              cwd: activeCwd,
+                              name: activeProject?.title ?? activeCwd,
+                              threadRef,
+                              workspaceMutationId,
+                            }
+                          : null
+                      }
                     />
                   </FileExplorerPane>
                 ) : null}

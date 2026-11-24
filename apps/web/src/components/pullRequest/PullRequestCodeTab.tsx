@@ -54,7 +54,6 @@ import {
 import { RegistryContext, useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
-import * as Schema from "effect/Schema";
 import {
   memo,
   useContext,
@@ -69,8 +68,8 @@ import { mSource, msg, T, useGT, useMessages, Var, plural, part, select } from "
 
 import { observeIntersection } from "~/lib/observeIntersection";
 import { isElementOfAnyWindow } from "~/lib/ownerWindow";
-import { useLocalStorage } from "~/hooks/useLocalStorage";
 import { useStableCallback } from "~/hooks/useStableCallback";
+import { useDiffFileTreeOpen } from "~/fileTreeLook/fileTreeLook";
 import { useClientSettings, updateClientSettings } from "~/hooks/useSettings";
 import { useRenderedAppearance } from "~/hooks/useTheme";
 import { areAllDiffFilesCollapsed } from "~/lib/diffCollapse";
@@ -545,11 +544,7 @@ function PullRequestCodeTab({
   const wordWrap = wordWrapOverride ?? settings.wordWrap;
   const [ignoreWhitespaceOverride, setIgnoreWhitespaceOverride] = useState<boolean | null>(null);
   const ignoreWhitespace = ignoreWhitespaceOverride ?? settings.diffIgnoreWhitespace;
-  const [fileTreeOpen, setFileTreeOpen] = useLocalStorage(
-    PULL_REQUEST_FILE_TREE_STORAGE_KEY,
-    false,
-    Schema.Boolean,
-  );
+  const [fileTreeOpen, setFileTreeOpen] = useDiffFileTreeOpen(PULL_REQUEST_FILE_TREE_STORAGE_KEY);
   const [hideTestFiles, setHideTestFiles] = useHideTestFiles();
   const [selectedLines, setSelectedLines] = useState<{
     id: string;

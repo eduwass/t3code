@@ -40,6 +40,7 @@ import {
 } from "./composerDraftStore";
 import { environmentCatalog } from "./connection/catalog";
 import { startDefaultThemeAdoption } from "./hooks/useDefaultTheme";
+import { startFileTreeLook } from "./fileTreeLook/fileTreeLook";
 import { startEnvironmentThemeRepaint } from "./hooks/useEnvironmentTheme";
 import { startThemeBackground } from "./themeBackground";
 import { readLocalStorageValue, subscribeLocalStorageKey } from "./hooks/useLocalStorage";
@@ -311,6 +312,7 @@ export function startAppServices(): AppRouter {
     void writeConnectionLabel();
     void ensureClientSettingsHydrated().then(writeConnectionLabel, () => undefined);
   }
+  startFileTreeLook();
   void whenLocaleReady().then(() => startDocumentTitle(router));
   startKeybindingsUpdateToasts();
   startThreadNotifications(appAtomRegistry, router);

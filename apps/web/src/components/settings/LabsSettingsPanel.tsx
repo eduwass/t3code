@@ -35,6 +35,7 @@ import {
 import { useSearchableSetting } from "./settingsSearch";
 import { PaperIntegrationRow } from "./PaperIntegrationRow";
 import { CodeThemesLabsRow } from "../../codeThemes/CodeThemeSettings";
+import { FileTreeLookLabsRow } from "../../fileTreeLook/FileTreeLookSettings";
 import {
   useScopedSettings,
   useScopedSettingsMixed,
@@ -66,6 +67,7 @@ export function LabsSettingsPanel() {
         <DeleteOldToolCallsRow />
         <PaperIntegrationRow />
         <CodeThemesLabsRow />
+        <FileTreeLookLabsRow />
       </SettingsSection>
     </SettingsPageContainer>
   );
