@@ -873,6 +873,7 @@ export default defineConfig({
         files: [
           "apps/web/src/{windowView,chatDisplay,codeThemes,fileTreeLook,components/paper}/**",
           "apps/web/src/components/settings/Paper*.tsx",
+          "apps/web/src/components/settings/Ortho*.tsx",
           "apps/mobile/src/features/paper/**",
           "apps/mobile/src/features/settings/SettingsVoiceInputRouteScreen.tsx",
           "apps/mobile/src/features/voice-input/QuestionDictation.tsx",

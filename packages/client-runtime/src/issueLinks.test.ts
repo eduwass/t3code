@@ -4,6 +4,7 @@ import {
   IssueTrackerKind,
   ProjectId,
   SourceControlProviderKind,
+  type IssueTrackerConnectionList,
 } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -111,6 +112,44 @@ describe("resolveIssueLinkTarget", () => {
     ]).toEqual(["p2", "p1"]);
   });
 
+  it("resolves Ortho issue URLs only for connected server workspaces", () => {
+    const ortho = IssueTrackerKind.make("ortho");
+    const [p1] = [ProjectId.make("p1")];
+    const trackers: IssueTrackerConnectionList = {
+      trackers: [
+        {
+          tracker: ortho,
+          displayName: "Ortho",
+          host: "ortho",
+          scopeNoun: "team",
+          credential: {
+            label: "API key",
+            helpUrl: null,
+            fields: [
+              { key: "site", label: "Server URL", placeholder: "https://ortho.eduwass.dev" },
+            ],
+          },
+          connected: true,
+          account: "eduwass",
+          workspace: "ortho.eduwass.dev/ortho",
+          detail: null,
+          scopes: [{ key: "ORT", name: "Ortho" }],
+        },
+      ],
+      bindings: { [p1]: { tracker: ortho, scope: "ORT" } },
+    };
+    const resolve = (url: string) => resolveIssueLinkTarget({ url, projects, trackers });
+    expect(resolve("https://ortho.eduwass.dev/ortho/issue/ORT-142/diff-drafts")?.ref).toEqual({
+      projectId: "p1",
+      tracker: "ortho",
+      host: "ortho",
+      scope: "ORT",
+      key: "ORT-142",
+    });
+    expect(resolve("https://ortho.eduwass.dev/other/issue/ORT-142")).toBeNull();
+    expect(resolve("https://evil.example/ortho/issue/ORT-142")).toBeNull();
+  });
+
   it.each([
     "https://github.com.evil.example/acme/web/issues/7",
     "https://github.com/acme/web/pull/7",
@@ -122,6 +161,7 @@ describe("resolveIssueLinkTarget", () => {
 describe("mayContainStandaloneIssueLink", () => {
   it.each([
     ["[issue](https://linear.app/acme/issue/WEB-17)", true],
+    ["[issue](https://ortho.eduwass.dev/ortho/issue/ORT-142)", true],
     ["[issue](https://github.com/acme/web/issues/7)", false],
   ])("classifies %s as %s", (text, expected) => {
     expect(mayContainStandaloneIssueLink(text)).toBe(expected);

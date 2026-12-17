@@ -35,6 +35,7 @@ import {
   SettingsSection,
 } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
+import { OrthoIntegrationRow } from "./OrthoIntegrationRow";
 import { PaperIntegrationRow } from "./PaperIntegrationRow";
 import { CodeThemesLabsRow } from "../../codeThemes/CodeThemeSettings";
 import { FileTreeLookLabsRow } from "../../fileTreeLook/FileTreeLookSettings";
@@ -139,6 +140,7 @@ function LabsSettings() {
         <FastWorktreeCheckoutRow />
         <AgentFeedbackRow />
         <PaperIntegrationRow />
+        <OrthoIntegrationRow />
         <CodeThemesLabsRow />
         <FileTreeLookLabsRow />
       </SettingsSection>
