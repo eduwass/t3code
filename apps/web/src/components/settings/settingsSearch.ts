@@ -681,6 +681,13 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: ["beta paper design mockup artboard frame thumbnails canvas"],
   },
   {
+    id: "ortho-integration",
+    title: "Ortho integration (T3 Space)",
+    to: "/settings/labs",
+    scope: "environment-defaults",
+    searchTerms: ["beta ortho issue tracker linear graphql self hosted issues"],
+  },
+  {
     id: "code-themes",
     title: "Code themes (T3 Space)",
     to: "/settings/labs",

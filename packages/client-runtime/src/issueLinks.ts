@@ -10,6 +10,7 @@ import {
   LINEAR_KIND,
   parseLinearIssueUrl,
 } from "@t3tools/issue-tracker-linear/shared/issueUrl";
+import { ORTHO_KIND, parseOrthoIssueUrl } from "@t3tools/issue-tracker-ortho/shared/issueUrl";
 
 import { sourceControlClients } from "./sourceControlClients.ts";
 import type { EnvironmentProject } from "./state/shell.ts";
@@ -63,8 +64,11 @@ function parseIssueLink(
 
 function parseStandaloneIssueLink(url: string) {
   try {
-    const link = parseLinearIssueUrl(new URL(url));
-    return link === null ? null : { tracker: LINEAR_KIND, link };
+    const parsed = new URL(url);
+    const linear = parseLinearIssueUrl(parsed);
+    if (linear !== null) return { tracker: LINEAR_KIND, link: linear };
+    const ortho = parseOrthoIssueUrl(parsed);
+    return ortho === null ? null : { tracker: ORTHO_KIND, link: ortho };
   } catch {
     return null;
   }
@@ -79,10 +83,11 @@ const LINEAR_LINK_HINT_PATTERN = new RegExp(
   `${LINEAR_HOST.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?::\\d*)?/`,
   "i",
 );
+const ORTHO_LINK_HINT_PATTERN = /\/issue\/[A-Za-z][A-Za-z0-9]*-[1-9]\d*/;
 
 /** A cheap pre-check, so text without such a link never asks for the bindings. */
 export function mayContainStandaloneIssueLink(text: string): boolean {
-  return LINEAR_LINK_HINT_PATTERN.test(text);
+  return LINEAR_LINK_HINT_PATTERN.test(text) || ORTHO_LINK_HINT_PATTERN.test(text);
 }
 
 /**
