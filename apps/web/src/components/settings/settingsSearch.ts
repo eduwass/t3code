@@ -694,6 +694,13 @@ const SETTINGS_ROWS = [
     searchTerms: ["beta paper design mockup artboard frame thumbnails canvas"],
   },
   {
+    id: "ortho-integration",
+    title: "Ortho integration (T3 Space)",
+    to: "/settings/labs",
+    scope: "environment-defaults",
+    searchTerms: ["beta ortho issue tracker linear graphql self hosted issues"],
+  },
+  {
     id: "code-themes",
     title: "Code themes (T3 Space)",
     to: "/settings/labs",
@@ -2083,6 +2090,7 @@ const SETTINGS_SUBSECTIONS = {
       "keep-running-in-tray",
       "delete-old-tool-calls",
       "paper-integration",
+      "ortho-integration",
     ],
   },
   about: {

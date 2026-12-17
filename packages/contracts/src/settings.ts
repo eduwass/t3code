@@ -1712,6 +1712,8 @@ export const ServerSettings = Schema.Struct({
   paperConnections: Schema.Array(PaperConnectionSetting).pipe(
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_PAPER_CONNECTIONS)),
   ),
+  // T3 Space fork: Ortho native issue tracker integration. Enabled by default.
+  orthoIntegrationEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   sidebarAutoSettleKeepPullRequests: Schema.Boolean.pipe(
     Schema.withDecodingDefault(Effect.succeed(false)),
   ),
@@ -2489,6 +2491,7 @@ export const ServerSettingsPatch = Schema.Struct({
   paperWorkingIndicatorEnabled: Schema.optionalKey(Schema.Boolean),
   paperLiveUpdatesEnabled: Schema.optionalKey(Schema.Boolean),
   paperConnections: Schema.optionalKey(Schema.Array(PaperConnectionSetting)),
+  orthoIntegrationEnabled: Schema.optionalKey(Schema.Boolean),
   backgroundActivity: Schema.optionalKey(
     Schema.Struct({
       schemaVersion: Schema.optionalKey(Schema.Literal(1)),

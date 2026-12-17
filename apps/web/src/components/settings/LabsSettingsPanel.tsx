@@ -33,6 +33,7 @@ import {
   SettingsSection,
 } from "./settingsLayout";
 import { useSearchableSetting, useSettingsSubsection } from "./settingsSearch";
+import { OrthoIntegrationRow } from "./OrthoIntegrationRow";
 import { PaperIntegrationRow } from "./PaperIntegrationRow";
 import { CodeThemesLabsRow } from "../../codeThemes/CodeThemeSettings";
 import { FileTreeLookLabsRow } from "../../fileTreeLook/FileTreeLookSettings";
@@ -69,6 +70,7 @@ export function LabsSettingsPanel() {
         {isElectron && !isMacPlatform(navigator.platform) ? <KeepRunningInTrayRow /> : null}
         <DeleteOldToolCallsRow />
         <PaperIntegrationRow />
+        <OrthoIntegrationRow />
         <CodeThemesLabsRow />
         <FileTreeLookLabsRow />
       </SettingsSection>
