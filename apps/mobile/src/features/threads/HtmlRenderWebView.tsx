@@ -178,6 +178,8 @@ export function HtmlRenderWebView(props: {
         accessibilityLabel={props.title}
         style={{ flex: 1, backgroundColor: "transparent" }}
         allowsInlineMediaPlayback
+        // iOS otherwise ignores `<video autoplay>`, even muted, until a tap on native controls.
+        mediaPlaybackRequiresUserAction={false}
         contentInsetAdjustmentBehavior={props.nested ? "never" : "automatic"}
         bounces={!props.nested}
         showsVerticalScrollIndicator={!props.nested}
