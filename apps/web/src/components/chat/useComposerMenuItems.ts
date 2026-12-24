@@ -52,6 +52,7 @@ import type { ComposerCommandItem } from "./ComposerCommandMenu";
 import { matchComposerModelItems } from "./composerModelMentions";
 import type { ModelEsque } from "./providerIconUtils";
 import type { ProviderInstanceEntry } from "../../providerInstances";
+import { usePaperFrameMenuItems } from "../paper/composerPaperFrames";
 import {
   searchSlashCommandItems,
   slashCommandItemsForPromptPosition,
@@ -226,6 +227,11 @@ export function useComposerMenuItems({
     machine: environmentMachines.get(identity.environmentId) ?? ("server" as const),
   }));
 
+  const paperFrameItems = usePaperFrameMenuItems({
+    environmentId,
+    threadId: activeThreadId,
+    query: composerTrigger?.kind === "path" ? composerTrigger.query : null,
+  });
   const results = ((): ComposerCommandItem[] => {
     if (!composerTrigger) return [];
     if (composerTrigger.kind === "path") {
@@ -268,6 +274,7 @@ export function useComposerMenuItems({
           pathKind: "directory" as const,
           searchTarget: { environmentId, cwd: gitCwd, query: pathTriggerQuery.trim() },
         })),
+        ...paperFrameItems,
         ...workspaceEntries.entries.map((entry) => ({
           id: `path:${entry.kind}:${entry.path}`,
           type: "path" as const,
