@@ -58,6 +58,7 @@ import { isProcessAlive, readPersistedServerRuntimeState } from "../serverRuntim
 import { projectLocationFlags, resolveCliAuthConfig } from "./config.ts";
 import { followLauncherSymlinks, hostShellWord } from "./invocation.ts";
 import { createUpdateProgress } from "./updateProgress.ts";
+import { forkUpdateRefusal } from "./forkUpdateGuard.ts";
 import * as CliService from "./service.ts";
 
 export class CliUpdateError extends Schema.TaggedError<CliUpdateError>()("CliUpdateError", {
@@ -561,6 +562,14 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
         : `t3 is already on ${targetVersion} (${targetChannel}).`,
     );
     return;
+  }
+  const forkRefusal = forkUpdateRefusal({
+    running: [currentVersion, serviceVersion],
+    target: targetVersion,
+    environment,
+  });
+  if (forkRefusal !== undefined) {
+    return yield* new CliUpdateError({ reason: forkRefusal });
   }
   if (!input.allowDowngrade && compareExactServiceVersions(targetVersion, newestInstalled) < 0) {
     return yield* new CliUpdateError({

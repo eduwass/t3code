@@ -161,7 +161,8 @@ from a feed served only for that call. The switch restarts the server, dropping
 running turns, terminals and connected apps; if the new build fails to start, it
 rolls back by itself.
 
-`t3 update` moves back to upstream and drops the fork's server features, so update
+`t3 update` refuses to move a fork build back to upstream (that drops the fork's server
+features and logs out paired devices; `T3_LEAVE_FORK=1` overrides it), so update
 with `fork/catchup.sh start` instead: it rebases the stack onto the newest nightly,
 builds both apps, then rebuilds and switches the server. The upkeep task runs it daily.
 For 18 hours after that, the same job retries every 10 minutes the installs a locked
